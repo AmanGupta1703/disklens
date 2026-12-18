@@ -6,3 +6,4 @@
 5–7. Added size and date rankings, age and extension distributions, project/category attribution and verified duplicate groups. Hash providers are Windows CNG and OpenSSL EVP. File comparisons use two fixed 128 KiB buffers.
 8. Added the full command parser, text analyses, benchmark path, progress hooks, exit codes and Unicode Windows entry point. Next: terminal, dashboard and reports.
 9. Added alternate-screen dashboard with navigation, size/name/date sorts, search, ranked tabs, group IDs, capacity bars, keyboard help, terminal restoration and resize handling.
+10. Implemented streaming JSON, CSV and script-free responsive HTML with CSS sorting. Linux debug build and initial scan/report checks completed.

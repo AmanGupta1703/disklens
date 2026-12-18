@@ -67,6 +67,7 @@ struct Node {
     Node *parent, *child, *next, *project;
     U64 total, allocated;
     unsigned depth, group;
+    size_t rank;
     const char *category;
     bool alias, listed, nonempty;
     char name[];
