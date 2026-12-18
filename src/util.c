@@ -54,7 +54,9 @@ char *path_of(const Node *n) {
         size_t z = strlen(n->name);
         i -= z;
         memcpy(v + i, n->name, z);
-        if (n->parent && (n->parent->parent || (n->parent->name[strlen(n->parent->name)-1]!=SEP && n->parent->name[strlen(n->parent->name)-1]!='/')))
+        if (n->parent &&
+            (n->parent->parent || (n->parent->name[strlen(n->parent->name) - 1] != SEP &&
+                                   n->parent->name[strlen(n->parent->name) - 1] != '/')))
             v[--i] = SEP;
     }
     // Collapse an extra separator after a volume root.

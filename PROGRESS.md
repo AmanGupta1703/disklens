@@ -2,3 +2,4 @@
 1. Designed a read-only C17 analyzer with a native enumeration layer, a shared directory queue, stable arena nodes, iterative postprocessing and streaming output. Size accounting will be deterministic across worker counts. Use native cryptographic providers and script-free HTML.
 2. Initialized local Git, CMake presets and strict warning policy. Next up are platform adapters and scanner. Use the build directory for disposable test data.
 3. Implemented native long path enumeration, metadata, disk space, read handles, signal and thread adapters. POSIX syntax checked. Windows runtime tests will run in CI.
+4. Implemented bounded directory workers, iterative lexical ordering, arena allocation, exclusion/depth limits, visited identities, hard-link deduplication and bottom-up totals.
