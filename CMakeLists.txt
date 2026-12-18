@@ -16,7 +16,7 @@ add_library(lens STATIC src/util.c src/scan.c src/analyze.c src/duplicates.c src
     src/cli.c src/output.c src/terminal.c src/dashboard.c src/report.c)
 target_include_directories(lens PUBLIC src)
 if(WIN32)
-  add_compile_definitions(UNICODE _UNICODE WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00 __USE_MINGW_ANSI_STDIO=1)
+  add_compile_definitions(UNICODE _UNICODE WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0a00 __USE_MINGW_ANSI_STDIO=1)
   target_sources(lens PRIVATE src/windows.c)
   target_link_libraries(lens PUBLIC bcrypt psapi)
 else()
