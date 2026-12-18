@@ -16,7 +16,7 @@ static int benchmark(Options o) {
         printf(
             "workers=%u files=%zu directories=%zu seconds=%.6f files/s=%.1f peak_rss_bytes=%" PRIu64
             "\n",
-            o.workers, s.files, s.dirs, s.seconds, s.seconds ? (double)s.files / s.seconds : 0,
+            o.workers, s.files, s.dirs, s.seconds, s.seconds > 0 ? (double)s.files / s.seconds : 0,
             peak());
         if (!i)
             release(&s);
@@ -26,7 +26,7 @@ static int benchmark(Options o) {
         printf("duplicate_seconds=%.6f bytes_read=%" PRIu64 " MiB/s=%.2f groups=%zu\n"
                "peak_rss_bytes=%" PRIu64 " executable_bytes=%" PRIu64 "\n",
                s.dup_seconds, s.read_bytes,
-               s.dup_seconds ? (double)s.read_bytes / 1048576 / s.dup_seconds : 0, s.ng, peak(),
+               s.dup_seconds > 0 ? (double)s.read_bytes / 1048576 / s.dup_seconds : 0, s.ng, peak(),
                executable_size());
         if (s.errors)
             status = 3;

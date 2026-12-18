@@ -7,3 +7,5 @@
 8. Added the full command parser, text analyses, benchmark path, progress hooks, exit codes and Unicode Windows entry point. Next: terminal, dashboard and reports.
 9. Added alternate-screen dashboard with navigation, size/name/date sorts, search, ranked tabs, group IDs, capacity bars, keyboard help, terminal restoration and resize handling.
 10. Implemented streaming JSON, CSV and script-free responsive HTML with CSS sorting. Linux debug build and initial scan/report checks completed.
+11. Native and CLI tests, Linux PTY tests, Linux isolated fixture/startup tools, Windows long-path/CNG smoke test and CI matrix added. All 20 Linux sanitizer tests passed including leak detection. New Windows tests await native execution.
+12. Initial 16,384-file benchmark found the four-worker run faster on this cached Linux overlay. Keep the one-worker default for general storage. Record final measurements after release review.
