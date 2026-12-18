@@ -4,3 +4,4 @@
 3. Implemented native long path enumeration, metadata, disk space, read handles, signal and thread adapters. POSIX syntax checked. Windows runtime tests will run in CI.
 4. Implemented bounded directory workers, iterative lexical ordering, arena allocation, exclusion/depth limits, visited identities, hard-link deduplication and bottom-up totals.
 5–7. Added size and date rankings, age and extension distributions, project/category attribution and verified duplicate groups. Hash providers are Windows CNG and OpenSSL EVP. File comparisons use two fixed 128 KiB buffers.
+8. Added the full command parser, text analyses, benchmark path, progress hooks, exit codes and Unicode Windows entry point. Next: terminal, dashboard and reports.
