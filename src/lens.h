@@ -58,7 +58,7 @@ typedef struct {
     U64 dev, ino, size, allocated, links;
     int64_t modified;
     U64 stamp, change;
-    bool dir, hidden, skip, shared;
+    bool dir, hidden, skip;
 } Meta;
 typedef struct Node Node;
 // Parent and sibling links borrow arena nodes. Name is the final path component.
@@ -69,7 +69,7 @@ struct Node {
     unsigned depth, group;
     size_t rank;
     const char *category;
-    bool alias, listed, nonempty;
+    bool alias, listed, nonempty, expanded;
     char name[];
 };
 typedef struct {
@@ -97,7 +97,7 @@ typedef struct {
     Group *groups;
     size_t ng;
 } Scan;
-extern volatile sig_atomic_t interrupted;
+extern _Atomic sig_atomic_t interrupted;
 bool cancelled(void);
 void signals_init(void);
 void stop_scan(void);
@@ -110,6 +110,7 @@ U64 product(U64, U64);
 char *join(const char *, const char *);
 char *path_of(const Node *);
 char *clean(const char *);
+char *validated(const char *, bool);
 int icase(const char *, const char *);
 bool contains(const char *, const char *);
 bool match(const char *, const char *);

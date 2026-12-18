@@ -21,6 +21,16 @@ static const char *ext(const char *name) {
 }
 static const char *category(Node *n) {
     const char *p = n->name;
+    if (!n->parent) {
+        const char *sep = strrchr(p, SEP);
+#ifdef _WIN32
+        const char *slash = strrchr(p, '/');
+        if (slash && (!sep || slash > sep))
+            sep = slash;
+#endif
+        if (sep)
+            p = sep + 1;
+    }
     if (n->m.dir) {
         static const char *const names[][2] = {{"node_modules", "Node dependencies"},
                                                {".npm", "npm cache"},
@@ -76,30 +86,66 @@ static bool project_marker(Node *dir) {
     }
     return false;
 }
-static int key_order(const void *a, const void *b) {
-    const Bucket *x = a, *y = b;
-    if (x->project != y->project)
-        return (uintptr_t)x->project < (uintptr_t)y->project ? -1 : 1;
-    return icase(x->label, y->label);
+// Open addressing keeps the common case proportional to distinct labels, not file count.
+typedef struct {
+    Bucket *slots;
+    size_t used, capacity;
+} Index;
+static void count(Index *index, const char *label, Node *project, U64 bytes, size_t files) {
+    if (index->used >= index->capacity / 2) {
+        Index old = *index;
+        index->capacity = old.capacity ? plus(old.capacity, old.capacity) : 32;
+        index->used = 0;
+        index->slots = alloc(index->capacity, sizeof(Bucket));
+        for (size_t i = 0; i < old.capacity; i++) {
+            Bucket b = old.slots[i];
+            if (b.label)
+                count(index, b.label, b.project, b.bytes, b.count);
+        }
+        free(old.slots);
+    }
+    U64 hash = (U64)(uintptr_t)project >> 3;
+    for (const unsigned char *p = (const unsigned char *)label; *p; p++) {
+        unsigned c = *p;
+        if (c >= 'A' && c <= 'Z')
+            c += 32;
+        hash = (hash ^ c) * 1099511628211ULL;
+    }
+    size_t pos = (size_t)(hash ^ (hash >> 32)) & (index->capacity - 1);
+    for (;;) {
+        Bucket *slot = index->slots + pos;
+        if (!slot->label) {
+            *slot = (Bucket){label, project, bytes, files};
+            index->used++;
+            return;
+        }
+        if (project == slot->project && !icase(label, slot->label)) {
+            slot->bytes = add(slot->bytes, bytes);
+            slot->count += files;
+            return;
+        }
+        pos = (pos + 1) & (index->capacity - 1);
+    }
 }
 static int rank_order(const void *a, const void *b) {
     const Bucket *x = a, *y = b;
     if (x->bytes != y->bytes)
         return x->bytes > y->bytes ? -1 : 1;
-    return icase(x->label, y->label);
+    int c = icase(x->label, y->label);
+    if (c || !x->project || !y->project)
+        return c;
+    return x->project->rank == y->project->rank ? 0 : x->project->rank < y->project->rank ? -1 : 1;
 }
-static size_t merge(Bucket *v, size_t n) {
-    qsort(v, n, sizeof *v, key_order);
-    size_t k = 0;
-    for (size_t i = 0; i < n; i++) {
-        if (k && !key_order(&v[k - 1], &v[i])) {
-            v[k - 1].bytes = add(v[k - 1].bytes, v[i].bytes);
-            v[k - 1].count++;
-        } else
-            v[k++] = v[i];
-    }
-    qsort(v, k, sizeof *v, rank_order);
-    return k;
+static Bucket *compact(Index index) {
+    if (!index.used)
+        return NULL;
+    size_t n = 0;
+    for (size_t i = 0; i < index.capacity; i++)
+        if (index.slots[i].label)
+            index.slots[n++] = index.slots[i];
+    Bucket *v = resize(index.slots, n, sizeof *v);
+    qsort(v, n, sizeof *v, rank_order);
+    return v;
 }
 void analyze(Scan *s) {
     static const char *const ages[] = {"< 1 day", "1-6 days", "7-29 days", "30-364 days",
@@ -107,10 +153,10 @@ void analyze(Scan *s) {
     for (int i = 0; i < 5; i++)
         s->ages[i].label = ages[i];
     time_t t = time(NULL);
-    s->extensions = alloc(s->files, sizeof(Bucket));
-    size_t cap = 0;
+    Index types = {0}, dev = {0};
     for (size_t i = 0; i < s->count && !cancelled(); i++) {
         Node *n = s->nodes[i], *p = n->parent;
+        n->rank = i;
         if (n->alias)
             continue;
         n->project = p ? p->project : NULL;
@@ -128,19 +174,12 @@ void analyze(Scan *s) {
         Bucket *age = &s->ages[days < 1 ? 0 : days < 7 ? 1 : days < 30 ? 2 : days < 365 ? 3 : 4];
         age->bytes = add(age->bytes, n->total);
         age->count++;
-        s->extensions[s->ne++] = (Bucket){ext(n->name), NULL, n->total, 1};
-        if (n->category) {
-            if (s->nd == cap) {
-                cap = cap ? plus(cap, cap) : 32;
-                s->dev = resize(s->dev, cap, sizeof(Bucket));
-            }
-            s->dev[s->nd++] = (Bucket){n->category, n->project ? n->project : p, n->total, 1};
-        }
+        count(&types, ext(n->name), NULL, n->total, 1);
+        if (n->category)
+            count(&dev, n->category, n->project ? n->project : p, n->total, 1);
     }
-    s->ne = merge(s->extensions, s->ne);
-    s->extensions = resize(s->extensions, s->ne, sizeof(Bucket));
-    if (s->nd) {
-        s->nd = merge(s->dev, s->nd);
-        s->dev = resize(s->dev, s->nd, sizeof(Bucket));
-    }
+    s->ne = types.used;
+    s->extensions = compact(types);
+    s->nd = dev.used;
+    s->dev = compact(dev);
 }

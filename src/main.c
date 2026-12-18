@@ -55,8 +55,8 @@ static int execute(Options *o) {
             release(&s);
             return 1;
         }
-        if (o->cmd == SCAN || o->cmd == DEVELOPER || o->cmd == EXTENSIONS || o->cmd == REPORT ||
-            o->cmd == DASHBOARD)
+        if (!cancelled() && (o->cmd == SCAN || o->cmd == DEVELOPER || o->cmd == EXTENSIONS ||
+                             o->cmd == REPORT || o->cmd == DASHBOARD))
             analyze(&s);
         if (!cancelled() && (o->cmd == DUPLICATES || o->cmd == REPORT || o->cmd == DASHBOARD))
             duplicates(&s);

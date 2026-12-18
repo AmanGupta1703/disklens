@@ -23,7 +23,7 @@ static void expect(int fd, const char *needle) {
     while (!strstr(buf, needle) && n < sizeof buf - 1) {
         if (poll(&p, 1, 3000) <= 0)
             break;
-        ssize_t r = read(fd, buf + n, sizeof buf - n - 1);
+        ssize_t r = read(fd, buf + n, 1);
         if (r <= 0)
             break;
         n += (size_t)r;

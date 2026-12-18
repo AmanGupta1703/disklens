@@ -91,6 +91,8 @@ int parse(int argc, char **argv, Options *o) {
     if (k == sizeof commands / sizeof *commands)
         return invalid(argv[1]);
     o->cmd = (Command)k;
+    if (o->cmd == EXTENSIONS)
+        o->top = UINT_MAX;
     if (o->cmd == BENCHMARK)
         o->workers = 4;
     bool path = false, raw = false;

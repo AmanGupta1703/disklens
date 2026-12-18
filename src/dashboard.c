@@ -3,6 +3,7 @@ typedef struct {
     int tab, sort;
     Node *dir;
     Node **list;
+    Node **pending;
     size_t count, index, first;
     char query[128];
     bool editing, help, dirty;
@@ -36,9 +37,31 @@ static void refresh(const Scan *s, View *v) {
         return;
     }
     if (!v->tab) {
-        for (Node *n = v->dir->child; n; n = n->next)
+        size_t pending = 0;
+        Node *dir = v->dir;
+        for (;;) {
+            if (dir) {
+                size_t begin = pending;
+                for (Node *child = dir->child; child; child = child->next)
+                    v->pending[pending++] = child;
+                qsort(v->pending + begin, pending - begin, sizeof(Node *),
+                      v->sort == 1   ? by_name
+                      : v->sort == 2 ? by_date
+                                     : by_size);
+                for (size_t j = 0; j < (pending - begin) / 2; j++) {
+                    Node *tmp = v->pending[begin + j];
+                    v->pending[begin + j] = v->pending[pending - 1 - j];
+                    v->pending[pending - 1 - j] = tmp;
+                }
+            }
+            if (!pending)
+                break;
+            Node *n = v->pending[--pending];
             if (contains(n->name, v->query))
                 v->list[v->count++] = n;
+            dir = n->expanded ? n : NULL;
+        }
+        return;
     } else {
         for (size_t i = 1; i < s->count; i++) {
             Node *n = s->nodes[i];
@@ -101,7 +124,7 @@ static void render(const Scan *s, View *v) {
     for (int i = 0; i < 5; i++)
         printf("%s%s%d%s%s%s", i == v->tab ? accent : mute, i == v->tab ? " [" : "  ", i + 1,
                w > 68 ? " " : ":",
-               w > 68 ? tabs[i] : (const char *[]){"Dir", "Top", "File", "Ext", "Dup"}[i],
+               w > 68 ? tabs[i] : (const char *[]){"Dir", "Top", "Fil", "Ext", "Dup"}[i],
                i == v->tab ? "]" : "");
     printf("%s", off);
     line(4);
@@ -127,6 +150,7 @@ static void render(const Scan *s, View *v) {
                                        "Up / Down     Select an item",
                                        "Enter / Right Open directory",
                                        "Back / Left   Parent directory",
+                                       "Space         Expand or collapse",
                                        "1-5 or Tab    Switch views",
                                        "/             Filter names",
                                        "Esc           Clear search",
@@ -169,7 +193,15 @@ static void render(const Scan *s, View *v) {
             if (v->tab == 4)
                 used += printf("#%u ", n->group);
             if (!v->tab) {
-                printf("%s", n->m.dir ? (s->opt.ascii ? "+ " : "▸ ") : n->alias ? "= " : "  ");
+                unsigned depth = n->depth - v->dir->depth - 1;
+                for (unsigned k = 0; k < depth && used + 10 < w; k++) {
+                    printf("  ");
+                    used += 2;
+                }
+                printf("%s", n->m.dir   ? (n->expanded ? (s->opt.ascii ? "- " : "▾ ")
+                                                       : (s->opt.ascii ? "+ " : "▸ "))
+                             : n->alias ? "= "
+                                        : "  ");
                 used += 2;
             }
             if (w >= 96 && v->sort == 2) {
@@ -199,6 +231,7 @@ static void render(const Scan *s, View *v) {
         printf(" Incomplete scan (%zu errors)", s->errors);
     else
         clip(v->editing ? " Enter apply   Esc clear"
+             : w < 62   ? " Enter open   / find   s sort"
                         : " Enter open   Back parent   / search   s sort   r rescan",
              w - 1);
     line(h);
@@ -209,6 +242,7 @@ static void render(const Scan *s, View *v) {
 }
 bool dashboard(const Scan *s) {
     View v = {.dir = s->nodes[0], .dirty = true, .list = alloc(s->count, sizeof(Node *))};
+    v.pending = alloc(s->count, sizeof(Node *));
     bool again = false;
     while (!cancelled() && !ferror(stdout)) {
         if (v.dirty)
@@ -246,6 +280,15 @@ bool dashboard(const Scan *s) {
             again = true;
             break;
         }
+        if (c == 32 && !v.tab && v.count && v.list[v.index]->m.dir) {
+            Node *selected = v.list[v.index];
+            selected->expanded = !selected->expanded;
+            size_t pos = v.index, first = v.first;
+            refresh(s, &v);
+            v.index = pos;
+            v.first = first;
+            continue;
+        }
         if (c == UP && v.index)
             v.index--;
         else if (c == DOWN && v.index + 1 < v.count)
@@ -276,5 +319,6 @@ bool dashboard(const Scan *s) {
         }
     }
     free(v.list);
+    free(v.pending);
     return again;
 }

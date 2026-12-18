@@ -223,7 +223,8 @@ void scan(Scan *s, const Options *o) {
         finish(threads[--num]);
     sync_destroy(&p.mutex, &p.ready);
     free(p.visited.slots);
-    order(s);
+    if (!cancelled())
+        order(s);
     s->seconds = now() - start;
     if (o->progress)
         progress(s, NULL, 0);

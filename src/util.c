@@ -1,5 +1,5 @@
 #include "lens.h"
-volatile sig_atomic_t interrupted;
+_Atomic sig_atomic_t interrupted;
 static atomic_bool stopped;
 bool cancelled(void) {
     return interrupted || atomic_load(&stopped);
@@ -107,6 +107,9 @@ bool match(const char *p, const char *s) {
 }
 // Replace invalid UTF-8, terminal controls and directional overrides for display, never for I/O.
 char *clean(const char *str) {
+    return validated(str, true);
+}
+char *validated(const char *str, bool display) {
     const unsigned char *s = (const unsigned char *)str;
     char *out = alloc(plus(strlen(str), 1), 1);
     size_t j = 0;
@@ -126,8 +129,9 @@ char *clean(const char *str) {
             cp = (cp << 6) | (s[k] & 63);
         }
         if (!n || (n == 3 && cp < 2048) || (n == 4 && cp < 65536) || cp > 0x10ffff ||
-            (cp >= 0xd800 && cp <= 0xdfff) || cp < 32 || (cp >= 127 && cp <= 159) ||
-            (cp >= 0x2028 && cp <= 0x202e) || (cp >= 0x2066 && cp <= 0x2069)) {
+            (cp >= 0xd800 && cp <= 0xdfff) ||
+            (display && (cp < 32 || (cp >= 127 && cp <= 159) || (cp >= 0x2028 && cp <= 0x202e) ||
+                         (cp >= 0x2066 && cp <= 0x2069)))) {
             out[j++] = '?';
             s += n ? n : 1;
         } else {

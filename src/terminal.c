@@ -64,7 +64,7 @@ int key(void) {
 #include <termios.h>
 #include <unistd.h>
 static struct termios saved;
-static volatile sig_atomic_t resized;
+static _Atomic sig_atomic_t resized;
 static void resize_signal(int sig) {
     (void)sig;
     resized = 1;

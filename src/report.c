@@ -1,6 +1,6 @@
 #include "lens.h"
 static void string(const char *raw, Format f) {
-    char *s = clean(raw);
+    char *s = validated(raw, f != JSON);
     if (f != HTML)
         putchar('"');
     if (f == CSV) {
@@ -11,7 +11,11 @@ static void string(const char *raw, Format f) {
             putchar('\'');
     }
     for (const char *p = s; *p; p++) {
-        if (f == HTML) {
+        if (f == JSON && ((unsigned char)*p < 32 || (unsigned char)*p == 127)) {
+            printf("\\u%04x", (unsigned)(unsigned char)*p);
+        } else if (f == JSON && (unsigned char)*p == 194 && (unsigned char)p[1] <= 159) {
+            printf("\\u%04x", (unsigned)(unsigned char)*++p);
+        } else if (f == HTML) {
             if (*p == '<')
                 fputs("&lt;", stdout);
             else if (*p == '>')

@@ -93,7 +93,7 @@ void display(const Scan *s) {
     if (cmd == SCAN || cmd == EXTENSIONS) {
         title(s, "Extensions");
         size_t n = s->ne;
-        if (cmd == SCAN && n > s->opt.top)
+        if (n > s->opt.top)
             n = s->opt.top;
         distribution(s, s->extensions, n);
     }
