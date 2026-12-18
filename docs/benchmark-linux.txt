@@ -1,0 +1,21 @@
+workers=1 files=16384 directories=256 seconds=0.029319 files/s=558822.5 peak_rss_bytes=5373952
+workers=4 files=16384 directories=256 seconds=0.016811 files/s=974580.8 peak_rss_bytes=5566464
+duplicate_seconds=0.812354 bytes_read=201326592 MiB/s=236.35 groups=8192
+peak_rss_bytes=7794688 executable_bytes=80648
+workers=1 files=16384 directories=256 seconds=0.028096 files/s=583151.5 peak_rss_bytes=5373952
+workers=4 files=16384 directories=256 seconds=0.017947 files/s=912896.3 peak_rss_bytes=5566464
+duplicate_seconds=0.339298 bytes_read=201326592 MiB/s=565.87 groups=8192
+peak_rss_bytes=7794688 executable_bytes=80648
+workers=1 files=16384 directories=256 seconds=0.025323 files/s=646995.2 peak_rss_bytes=5373952
+workers=4 files=16384 directories=256 seconds=0.016138 files/s=1015251.9 peak_rss_bytes=5566464
+duplicate_seconds=0.339292 bytes_read=201326592 MiB/s=565.88 groups=8192
+peak_rss_bytes=7925760 executable_bytes=80648
+workers=1 files=16384 directories=256 seconds=0.028257 files/s=579811.8 peak_rss_bytes=5373952
+workers=4 files=16384 directories=256 seconds=0.017173 files/s=954057.7 peak_rss_bytes=5570560
+duplicate_seconds=0.360035 bytes_read=201326592 MiB/s=533.28 groups=8192
+peak_rss_bytes=7798784 executable_bytes=80648
+workers=1 files=16384 directories=256 seconds=0.027576 files/s=594129.9 peak_rss_bytes=5373952
+workers=4 files=16384 directories=256 seconds=0.014946 files/s=1096203.4 peak_rss_bytes=5701632
+duplicate_seconds=0.376678 bytes_read=201326592 MiB/s=509.72 groups=8192
+peak_rss_bytes=7798784 executable_bytes=80648
+mean startup through exit (100 runs) 1.960 ms
