@@ -19,6 +19,7 @@ typedef CONDITION_VARIABLE Cond;
 typedef HANDLE Thread;
 #define INVALID_FILE INVALID_HANDLE_VALUE
 #define SEP '\\'
+void console_init(void);
 wchar_t *wide(const char *);
 char *utf8(const wchar_t *);
 #else

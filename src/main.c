@@ -98,6 +98,7 @@ static int run(int argc, char **argv) {
 #include <fcntl.h>
 #include <io.h>
 int wmain(int argc, wchar_t **args) {
+    console_init();
     _setmode(_fileno(stdout), _O_BINARY);
     char **argv = alloc((size_t)argc + 1, sizeof(char *));
     for (int i = 0; i < argc; i++) {
