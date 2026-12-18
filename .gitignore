@@ -1,0 +1,10 @@
+/build/
+/out/
+CMakeUserPresets.json
+*.o
+*.exe
+*.stackdump
+*.core
+.cache/
+.vscode/
+.idea/
